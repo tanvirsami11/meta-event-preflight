@@ -8,15 +8,15 @@ import {
   serializeValidationReportCsv,
   serializeValidationReportJson,
 } from '../engine/exporters';
-import { NON_WEB_ACTION_SOURCES } from '../engine/metaSpec';
+import { NON_WEB_ACTION_SOURCES, type NonWebActionSource } from '../engine/metaSpec';
 import { parseEventTimestamp } from '../engine/timestampParser';
 import { validateDataset } from '../engine/validator';
 
 describe('Timestamp Conversion, Event Validation & Export Structure', () => {
   const FIXED_NOW = 1_764_360_000; // 2025-11-28T20:00:00Z
 
-  it('distinguishes Unix seconds vs milliseconds, ambiguous timezones, ambiguous slash dates, future dates, and >7-day warnings', () => {
-    // 10-digit Unix seconds
+  it('distinguishes Unix seconds vs milliseconds, ambiguous timezones, ambiguous slash dates, and future dates', () => {
+    // 10-digit Unix seconds within 7 days
     const okUnix = parseEventTimestamp('1764350000', 'auto', '', FIXED_NOW);
     expect(okUnix.valid).toBe(true);
     expect(okUnix.unixSeconds).toBe(1764350000);
@@ -49,26 +49,223 @@ describe('Timestamp Conversion, Event Validation & Export Structure', () => {
     expect(withNyTz.valid).toBe(true);
     expect(withNyTz.unixSeconds).toBe(1_764_342_000);
 
-    // Ambiguous slash date 03/04/2025 rejected in auto mode
-    const ambigSlash = parseEventTimestamp('03/04/2025 12:00:00', 'auto', 'UTC', FIXED_NOW);
+    // Ambiguous slash date 11/10/2025 (both <= 12) rejected in auto mode, accepted within 7 days when DD/MM/YYYY selected (24 Nov -> 11/24 unambiguous, or 25/11/2025 vs 11/12? Let's test 11/12/2025 with FIXED_NOW = 2025-11-15T12:00:00Z!)
+    const midNovNow = Math.floor(Date.UTC(2025, 10, 15, 12, 0, 0) / 1000); // 2025-11-15T12:00:00Z
+    const ambigSlash = parseEventTimestamp('11/12/2025 10:00:00', 'auto', 'UTC', midNovNow);
     expect(ambigSlash.valid).toBe(false);
     expect(ambigSlash.errorCode).toBe('AMBIGUOUS_DATE_FORMAT');
 
-    // Resolved when explicit MM/DD/YYYY is selected (old > 62 days -> warning, still structurally valid Unix seconds)
-    const explicitUs = parseEventTimestamp('03/04/2025 12:00:00', 'MM/DD/YYYY', 'UTC', FIXED_NOW);
-    expect(explicitUs.valid).toBe(true);
-    expect(explicitUs.warningCode).toBe('EVENT_TIME_OLDER_THAN_62_DAYS');
-
-    // 10 days old -> 7-day CAPI freshness warning
-    const tenDaysOld = FIXED_NOW - 10 * 86_400;
-    const stale7d = parseEventTimestamp(String(tenDaysOld), 'auto', 'UTC', FIXED_NOW);
-    expect(stale7d.valid).toBe(true);
-    expect(stale7d.warningCode).toBe('EVENT_TIME_OLDER_THAN_7_DAYS');
+    const explicitUsRecent = parseEventTimestamp(
+      '11/12/2025 10:00:00',
+      'MM/DD/YYYY',
+      'UTC',
+      midNovNow
+    );
+    expect(explicitUsRecent.valid).toBe(true);
+    expect(explicitUsRecent.unixSeconds).toBe(Math.floor(Date.UTC(2025, 10, 12, 10, 0, 0) / 1000));
 
     // Future event -> blocking error
     const futureTs = parseEventTimestamp(String(FIXED_NOW + 7200), 'auto', 'UTC', FIXED_NOW);
     expect(futureTs.valid).toBe(false);
     expect(futureTs.errorCode).toBe('EVENT_TIME_IN_FUTURE');
+  });
+
+  it('enforces exact 7-day boundary: <= 7 days is valid, > 7 days is a blocking error across every supported action_source', () => {
+    const withinSevenDays = FIXED_NOW - 3 * 86_400;
+    const exactSevenDayBoundary = FIXED_NOW - 7 * 86_400; // Exactly 604,800s ago
+    const oneSecondPastSevenDays = FIXED_NOW - (7 * 86_400 + 1); // 604,801s ago
+
+    for (const source of NON_WEB_ACTION_SOURCES) {
+      const withinRes = parseEventTimestamp(
+        String(withinSevenDays),
+        'auto',
+        'UTC',
+        FIXED_NOW,
+        source
+      );
+      expect(withinRes.valid, `within 7d for ${source}`).toBe(true);
+      expect(withinRes.errorCode).toBeUndefined();
+
+      const boundaryRes = parseEventTimestamp(
+        String(exactSevenDayBoundary),
+        'auto',
+        'UTC',
+        FIXED_NOW,
+        source
+      );
+      expect(boundaryRes.valid, `exact 7d boundary for ${source}`).toBe(true);
+      expect(boundaryRes.unixSeconds).toBe(exactSevenDayBoundary);
+      expect(boundaryRes.errorCode).toBeUndefined();
+
+      const pastBoundaryRes = parseEventTimestamp(
+        String(oneSecondPastSevenDays),
+        'auto',
+        'UTC',
+        FIXED_NOW,
+        source
+      );
+      expect(pastBoundaryRes.valid, `>7d blocking error for ${source}`).toBe(false);
+      expect(pastBoundaryRes.unixSeconds).toBeNull();
+      expect(pastBoundaryRes.errorCode).toBe('EVENT_TIME_OLDER_THAN_7_DAYS');
+    }
+  });
+
+  it('scopes 62-day offline timing context strictly to physical_store (between 7–62d and >62d) and never shows 62-day text for any other action_source', () => {
+    const twentyDaysAgo = FIXED_NOW - 20 * 86_400; // Between 7 and 62 days
+    const exactSixtyTwoDays = FIXED_NOW - 62 * 86_400; // Still > 7 days, at 62-day mark
+    const seventyFiveDaysAgo = FIXED_NOW - 75 * 86_400; // Older than 62 days
+
+    // 1. physical_store between 7 and 62 days: blocking error + separate physical_store 62-day context
+    const store20d = parseEventTimestamp(
+      String(twentyDaysAgo),
+      'auto',
+      'UTC',
+      FIXED_NOW,
+      'physical_store'
+    );
+    expect(store20d.valid).toBe(false);
+    expect(store20d.errorCode).toBe('EVENT_TIME_OLDER_THAN_7_DAYS');
+    expect(store20d.errorMessage).toMatch(/7-day Conversions API/i);
+    expect(store20d.errorMessage).toMatch(/reject the entire request batch/i);
+    expect(store20d.recommendation).toMatch(/62-day window for physical_store/i);
+    expect(store20d.recommendation).toMatch(/not a blanket override/i);
+
+    const store62dBoundary = parseEventTimestamp(
+      String(exactSixtyTwoDays),
+      'auto',
+      'UTC',
+      FIXED_NOW,
+      'physical_store'
+    );
+    expect(store62dBoundary.valid).toBe(false);
+    expect(store62dBoundary.errorCode).toBe('EVENT_TIME_OLDER_THAN_7_DAYS');
+
+    // 2. physical_store older than 62 days: blocking error noting both 7-day CAPI limit and >62-day store guidance
+    const store75d = parseEventTimestamp(
+      String(seventyFiveDaysAgo),
+      'auto',
+      'UTC',
+      FIXED_NOW,
+      'physical_store'
+    );
+    expect(store75d.valid).toBe(false);
+    expect(store75d.errorCode).toBe('PHYSICAL_STORE_OLDER_THAN_62_DAYS');
+    expect(store75d.errorMessage).toMatch(/7-day Conversions API request rejection limit/i);
+    expect(store75d.errorMessage).toMatch(/62-day physical_store/i);
+
+    // 3. Non-physical_store action sources (between 7–62d AND >62d): blocking error, ZERO mention of 62 days!
+    const nonStoreSources: NonWebActionSource[] = NON_WEB_ACTION_SOURCES.filter(
+      (s) => s !== 'physical_store'
+    );
+
+    for (const source of nonStoreSources) {
+      const nonStore20d = parseEventTimestamp(
+        String(twentyDaysAgo),
+        'auto',
+        'UTC',
+        FIXED_NOW,
+        source
+      );
+      expect(nonStore20d.valid).toBe(false);
+      expect(nonStore20d.errorCode).toBe('EVENT_TIME_OLDER_THAN_7_DAYS');
+      expect(`${nonStore20d.errorCode} ${nonStore20d.errorMessage} ${nonStore20d.recommendation}`).not.toContain(
+        '62'
+      );
+
+      const nonStore75d = parseEventTimestamp(
+        String(seventyFiveDaysAgo),
+        'auto',
+        'UTC',
+        FIXED_NOW,
+        source
+      );
+      expect(nonStore75d.valid).toBe(false);
+      expect(nonStore75d.errorCode).toBe('EVENT_TIME_OLDER_THAN_7_DAYS');
+      expect(`${nonStore75d.errorCode} ${nonStore75d.errorMessage} ${nonStore75d.recommendation}`).not.toContain(
+        '62'
+      );
+      expect(nonStore75d.recommendation).toMatch(/does not guarantee Meta acceptance or attribution/i);
+    }
+  });
+
+  it('excludes all >7-day events across every action_source from valid CAPI JSON and reports them accurately in excluded exports', async () => {
+    const withinTs = FIXED_NOW - 2 * 86_400;
+    const boundaryTs = FIXED_NOW - 7 * 86_400;
+    const stale15dTs = FIXED_NOW - 15 * 86_400;
+    const stale80dTs = FIXED_NOW - 80 * 86_400;
+
+    const lines = ['event_id,event_name,action_source,event_time,email,value,currency'];
+    // 2 valid rows (within 7 days + exact 7-day boundary)
+    lines.push(`evt_ok_recent,Purchase,email,${withinTs},ok1@crm.example,80.00,USD`);
+    lines.push(`evt_ok_boundary,Purchase,physical_store,${boundaryTs},ok2@crm.example,120.00,USD`);
+
+    // 8 stale rows (15 days old) across every supported non-web action_source
+    NON_WEB_ACTION_SOURCES.forEach((src) => {
+      lines.push(`evt_15d_${src},Purchase,${src},${stale15dTs},u15_${src}@crm.example,50.00,USD`);
+    });
+
+    // 2 very old rows (80 days old): physical_store vs phone_call
+    lines.push(
+      `evt_80d_store,Purchase,physical_store,${stale80dTs},u80_store@crm.example,95.00,USD`
+    );
+    lines.push(
+      `evt_80d_phone,Purchase,phone_call,${stale80dTs},u80_phone@crm.example,95.00,USD`
+    );
+
+    const csv = lines.join('\n');
+    const ds = parseDelimitedText(csv, {
+      fileName: 'freshness-matrix.csv',
+      fileSizeBytes: csv.length,
+      hasUtf8Bom: false,
+    });
+    const suggestions = suggestColumnMappings(ds);
+    const config = createInitialPreflightConfig(ds, suggestions);
+    config.referenceNowUnix = FIXED_NOW;
+
+    const report = await validateDataset(ds, config, suggestions);
+
+    // Only the 2 <=7-day rows are valid; all 10 >7-day rows are blocking errors & excluded!
+    expect(report.summary.totalRows).toBe(12);
+    expect(report.summary.validRows).toBe(2);
+    expect(report.summary.errorRows).toBe(10);
+    expect(report.summary.excludedRows).toBe(10);
+
+    const parsedPayload = JSON.parse(serializeCapiPayloadJson(report));
+    expect(parsedPayload.data).toHaveLength(2);
+    expect(parsedPayload.data.map((e: { event_id: string }) => e.event_id)).toEqual([
+      'evt_ok_recent',
+      'evt_ok_boundary',
+    ]);
+
+    // Verify excluded-record CSV & validation JSON report include all 10 excluded stale rows with accurate action_source-scoped messages
+    const excludedCsv = serializeExcludedRowsCsv(ds, config, report);
+    const parsedExcluded = Papa.parse<Record<string, string>>(excludedCsv, { header: true });
+    expect(parsedExcluded.data).toHaveLength(10);
+
+    const store15Row = parsedExcluded.data.find((r) =>
+      r.error_codes.includes('EVENT_TIME_OLDER_THAN_7_DAYS') &&
+      r.recommended_fixes.includes('62-day window for physical_store')
+    );
+    expect(store15Row).toBeDefined();
+
+    const store80Row = parsedExcluded.data.find((r) =>
+      r.error_codes.includes('PHYSICAL_STORE_OLDER_THAN_62_DAYS')
+    );
+    expect(store80Row).toBeDefined();
+
+    // None of the non-physical_store excluded rows should mention "62"
+    const nonStoreExcludedRows = parsedExcluded.data.filter(
+      (r) => r['action_source [masked]'] !== 'physical_store'
+    );
+    expect(nonStoreExcludedRows).toHaveLength(8);
+    for (const r of nonStoreExcludedRows) {
+      expect(`${r.error_codes} ${r.diagnostic_explanations} ${r.recommended_fixes}`).not.toContain(
+        '62'
+      );
+    }
+
+    const reportJson = JSON.parse(serializeValidationReportJson(report));
+    expect(reportJson.row_diagnostics).toHaveLength(10);
   });
 
   it('supports all 8 non-web action_source values and blocks website or unknown action_sources', async () => {

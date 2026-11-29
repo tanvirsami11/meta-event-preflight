@@ -32,16 +32,26 @@ describe('End-to-End React Component User Workflows', () => {
       })
     ).toBeInTheDocument();
 
-    // Filter to Blocking Errors (3 error rows in diagnostic sample)
+    // Filter to Blocking Errors (4 error rows in diagnostic sample: Row #4 >7d stale + Rows #6, #7, #8)
     const errorsTab = screen.getByRole('tab', { name: /Blocking Errors/i });
     await user.click(errorsTab);
     expect(errorsTab).toHaveAttribute('aria-selected', 'true');
 
-    // Open Row #6 diagnostics drawer
+    // Open Row #4 (>7 days old) diagnostics drawer first and verify 7-day rejection explanation
     const inspectButtons = screen.getAllByRole('button', { name: 'Inspect' });
     await user.click(inspectButtons[0]);
 
-    const dialog = await screen.findByRole('dialog');
+    let dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/EVENT_TIME_OLDER_THAN_7_DAYS/i)).toBeInTheDocument();
+    expect(within(dialog).getByText(/exceeding Meta's 7-day Conversions API limit/i)).toBeInTheDocument();
+    await user.keyboard('{Escape}');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    });
+
+    // Open Row #6 diagnostics drawer and verify email + phone country code findings
+    await user.click(screen.getAllByRole('button', { name: 'Inspect' })[1]);
+    dialog = await screen.findByRole('dialog');
     expect(within(dialog).getByText(/This email address does not appear valid/i)).toBeInTheDocument();
     expect(within(dialog).getByText(/This phone number needs a country code/i)).toBeInTheDocument();
 

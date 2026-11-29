@@ -52,7 +52,7 @@ MetaEventPreflight/
 │   ├── utils/
 │   │   ├── canonicalUrl.ts         # Preview-hash-safe canonical URL resolver & robots guard
 │   │   └── download.ts             # Client-side Blob download helpers
-│   ├── test/                       # Vitest unit & RTL workflow suites (5 files, 28 tests)
+│   ├── test/                       # Vitest unit & RTL workflow suites (5 files, 31 tests)
 │   ├── styles/index.css            # Tailwind v4 @theme tokens
 │   ├── App.tsx                     # Root 4-stage workflow controller & stale-state invalidation
 │   └── main.tsx                    # React 19 entry point
@@ -64,6 +64,7 @@ MetaEventPreflight/
 ## 4. Official Meta Conversions API Reference & Validation Rules
 - **Reviewed Documentation:**
   - `https://developers.facebook.com/docs/marketing-api/conversions-api/`
+  - `https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events`
   - `https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/v25.0/`
 - **Date Reviewed:** `2026-11-29` (`v25.0` server-event schema)
 - **Deprecated API Exclusion:** Legacy Offline Conversions API (`/{offline_conversion_data_set_id}/events`) and `match_keys` are intentionally not implemented.
@@ -72,7 +73,7 @@ MetaEventPreflight/
   - Normalized & SHA-256 hashed (`64`-char lowercase hex, wrapped in JSON single-element arrays per CAPI server-event conventions): `em`, `ph`, `fn`, `ln`, `ge`, `db`, `ct`, `st`, `zp`, `country`, and `external_id` (recommended toggle on by default).
   - Never hashed: `lead_id`, `fbc` (case-sensitive preserved), `fbp`, `client_ip_address`, `client_user_agent`, `subscription_id`, `fb_login_id`, `madid`.
   - Prevents accidental double-hashing of existing 64-char hex strings.
-- **Timestamps:** Converts unambiguous dates + explicit timezone to 10-digit Unix seconds; rejects 13-digit milliseconds unless `UNIX_MILLISECONDS` is explicitly selected; blocks future timestamps; warns on `>7` days (standard CAPI batch limit) and `>62` days.
+- **Timestamps & Freshness Rejection:** Converts unambiguous dates + explicit timezone to 10-digit Unix seconds; rejects 13-digit milliseconds unless `UNIX_MILLISECONDS` is explicitly selected; blocks future timestamps; treats events older than `7` days (`> 604,800`s) as blocking validation errors excluded from valid CAPI JSON exports across every `action_source` (preventing whole-batch CAPI request rejection), while surfacing separate `62`-day offline upload/attribution timing guidance strictly when `action_source === "physical_store"`.
 
 ## 5. Privacy & Security Posture
 - Zero server uploads of customer CSV/TSV files or identifiers.
@@ -81,7 +82,7 @@ MetaEventPreflight/
 - Factual distinction between local browser data processing and aggregate Cloudflare Web Analytics page metrics when deployed.
 
 ## 6. Verification & Git State
-- **Unit & Component Suite (`npm test`):** Verified — 5 test files, 28 tests passing (`0` failures), including byte-level UTF-16/XLSX/Avro/BOM checks and a 2,600-row synthetic batch test.
+- **Unit & Component Suite (`npm test`):** Verified — 5 test files, 31 tests passing (`0` failures), including byte-level UTF-16/XLSX/Avro/BOM checks, 7-day boundary and `physical_store` 62-day scoping regression checks, and a 2,600-row synthetic batch test.
 - **Production Build (`npm run build`):** Verified — TypeScript `tsc -b` + Vite 6 bundle + ES module Web Worker compile cleanly.
 - **Security Audit (`npm audit --omit=dev`):** Verified — `0` production dependency vulnerabilities.
 - **Playwright Chromium QA (`npm run test:e2e`):** Verified — 5 end-to-end suites passing across `1440`, `1024`, `768`, `390`, and `375` px viewports, 525-row Web Worker execution, downloaded JSON/CSV round-trip parsing, and 0-leak PII canary scan.

@@ -1,4 +1,4 @@
-import { META_SPEC_REFERENCE } from './metaSpec';
+import { META_SPEC_REFERENCE, type NonWebActionSource } from './metaSpec';
 import type { DateFormatPreference } from './types';
 
 export interface TimestampParseResult {
@@ -103,6 +103,7 @@ export function wallTimeInTimeZoneToUnixSeconds(
 function checkMetaEventAgeConstraints(
   unixSeconds: number,
   referenceNowUnix: number,
+  actionSource?: NonWebActionSource | null,
   existingWarning?: {
     warningCode?: string;
     warningMessage?: string;
@@ -118,36 +119,54 @@ function checkMetaEventAgeConstraints(
       unixSeconds,
       isoPreview,
       errorCode: 'EVENT_TIME_IN_FUTURE',
-      errorMessage: 'This event date is in the future. Meta Conversions API rejects future-dated events.',
-      recommendation: 'Verify the date, year, and selected timezone so event_time reflects a past conversion.',
+      errorMessage:
+        'This event date is in the future. Meta Conversions API rejects future-dated events.',
+      recommendation:
+        'Verify the date, year, and selected timezone so event_time reflects a past conversion.',
     };
   }
 
   const ageSeconds = referenceNowUnix - unixSeconds;
   const sevenDaysSeconds = META_SPEC_REFERENCE.standardFreshnessWindowDays * 86_400;
-  const sixtyTwoDaysSeconds = META_SPEC_REFERENCE.extendedAttributionWindowDays * 86_400;
-
-  if (ageSeconds > sixtyTwoDaysSeconds) {
-    const daysOld = Math.floor(ageSeconds / 86_400);
-    return {
-      valid: true,
-      unixSeconds,
-      isoPreview,
-      warningCode: 'EVENT_TIME_OLDER_THAN_62_DAYS',
-      warningMessage: `Event occurred ${daysOld} days ago — older than both Meta's 7-day standard CAPI upload window and 62-day offline attribution window.`,
-      warningRecommendation: 'Upload conversions more frequently (ideally daily). Meta rejects standard CAPI batches containing events older than 7 days.',
-    };
-  }
+  const sixtyTwoDaysSeconds = META_SPEC_REFERENCE.physicalStoreGuidanceWindowDays * 86_400;
 
   if (ageSeconds > sevenDaysSeconds) {
-    const daysOld = Math.floor(ageSeconds / 86_400);
+    const daysFloor = Math.floor(ageSeconds / 86_400);
+    const agePhrase = daysFloor <= 7 ? 'more than 7 days' : `${daysFloor} days`;
+
+    if (actionSource === 'physical_store') {
+      if (ageSeconds > sixtyTwoDaysSeconds) {
+        const storeAgePhrase = daysFloor <= 62 ? 'more than 62 days' : `${daysFloor} days`;
+        return {
+          valid: false,
+          unixSeconds: null,
+          isoPreview,
+          errorCode: 'PHYSICAL_STORE_OLDER_THAN_62_DAYS',
+          errorMessage: `Physical-store event occurred ${storeAgePhrase} ago, exceeding Meta's 7-day Conversions API request rejection limit (and also beyond Meta's separate 62-day physical_store upload/attribution timing guidance). Excluded from valid CAPI JSON so it cannot trigger a full-batch rejection.`,
+          recommendation:
+            'Keep this row out of Conversions API /events payloads. Upload physical_store transactions within 7 days of occurrence (ideally daily); separate 62-day offline guidance is an attribution/upload timing recommendation and never overrides the 7-day CAPI batch rejection rule.',
+        };
+      }
+
+      return {
+        valid: false,
+        unixSeconds: null,
+        isoPreview,
+        errorCode: 'EVENT_TIME_OLDER_THAN_7_DAYS',
+        errorMessage: `Physical-store event occurred ${agePhrase} ago, exceeding Meta's 7-day Conversions API request limit. Excluded from valid CAPI JSON because a single event older than 7 days causes Meta to reject the entire request batch.`,
+        recommendation:
+          'Exclude events older than 7 days from standard CAPI /events requests and upload in-store sales within 7 days (ideally daily). Note: Meta separately references a 62-day window for physical_store upload/attribution timing guidance, which is not a blanket override of the 7-day CAPI request rejection rule.',
+      };
+    }
+
     return {
-      valid: true,
-      unixSeconds,
+      valid: false,
+      unixSeconds: null,
       isoPreview,
-      warningCode: 'EVENT_TIME_OLDER_THAN_7_DAYS',
-      warningMessage: `Event occurred ${daysOld} days ago. Standard Meta Conversions API requests reject batches with events older than 7 days.`,
-      warningRecommendation: 'Separate historical rows from recent 7-day batches before calling the Graph API /events endpoint.',
+      errorCode: 'EVENT_TIME_OLDER_THAN_7_DAYS',
+      errorMessage: `Event occurred ${agePhrase} ago, exceeding Meta's 7-day Conversions API limit. Events older than 7 days are excluded because Meta rejects the entire request batch when any event_time is more than 7 days in the past.`,
+      recommendation:
+        'Remove or keep this historical row excluded from CAPI /events submissions, and send conversions within 7 days of occurrence (passing preflight checks does not guarantee Meta acceptance or attribution).',
     };
   }
 
@@ -165,7 +184,8 @@ export function parseEventTimestamp(
   rawValue: string,
   formatPreference: DateFormatPreference,
   timezone: string,
-  referenceNowUnix = Math.floor(Date.now() / 1000)
+  referenceNowUnix = Math.floor(Date.now() / 1000),
+  actionSource?: NonWebActionSource | null
 ): TimestampParseResult {
   const trimmed = rawValue.trim();
   if (!trimmed) {
@@ -199,7 +219,7 @@ export function parseEventTimestamp(
     if (integerDigits >= 12 && integerDigits <= 14) {
       if (formatPreference === 'UNIX_MILLISECONDS') {
         const convertedSec = Math.floor(numeric / 1000);
-        return checkMetaEventAgeConstraints(convertedSec, referenceNowUnix);
+        return checkMetaEventAgeConstraints(convertedSec, referenceNowUnix, actionSource);
       }
       return {
         valid: false,
@@ -218,7 +238,7 @@ export function parseEventTimestamp(
       ) {
         // Still allow unambiguous 10-digit Unix seconds if user explicitly chose UNIX_SECONDS or auto
       }
-      return checkMetaEventAgeConstraints(Math.floor(numeric), referenceNowUnix);
+      return checkMetaEventAgeConstraints(Math.floor(numeric), referenceNowUnix, actionSource);
     }
 
     return {
@@ -289,7 +309,7 @@ export function parseEventTimestamp(
       finalUnixSeconds = Math.floor(baseUtcMs / 1000) - offsetSeconds;
     }
 
-    return checkMetaEventAgeConstraints(finalUnixSeconds, referenceNowUnix);
+    return checkMetaEventAgeConstraints(finalUnixSeconds, referenceNowUnix, actionSource);
   }
 
   // Case 3: ISO-like YYYY-MM-DD (or YYYY/MM/DD) without timezone offset
@@ -372,7 +392,12 @@ export function parseEventTimestamp(
         }
       : undefined;
 
-    return checkMetaEventAgeConstraints(unixSeconds, referenceNowUnix, dateOnlyWarning);
+    return checkMetaEventAgeConstraints(
+      unixSeconds,
+      referenceNowUnix,
+      actionSource,
+      dateOnlyWarning
+    );
   }
 
   // Case 4: Slash or hyphen regional date: MM/DD/YYYY or DD/MM/YYYY [HH:mm[:ss] [AM|PM]]
@@ -494,7 +519,12 @@ export function parseEventTimestamp(
         }
       : undefined;
 
-    return checkMetaEventAgeConstraints(unixSeconds, referenceNowUnix, dateOnlyWarning);
+    return checkMetaEventAgeConstraints(
+      unixSeconds,
+      referenceNowUnix,
+      actionSource,
+      dateOnlyWarning
+    );
   }
 
   return {

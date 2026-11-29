@@ -34,7 +34,7 @@ It catches missing fields, unrecognized or timezone-ambiguous timestamps, missin
 3. **Zero-Guesswork Timestamp & Timezone Conversion**
    - Converts valid timestamps to 10-digit Unix seconds (`event_time`).
    - Never guesses timezones when source dates omit UTC offsets, and never guesses `MM/DD/YYYY` vs `DD/MM/YYYY` when slash dates are ambiguous.
-   - Distinguishes 10-digit Unix seconds from 13-digit milliseconds, blocks future-dated events, and warns when events exceed Meta's 7-day standard CAPI batch upload window or 62-day attribution window.
+   - Distinguishes 10-digit Unix seconds from 13-digit milliseconds, blocks future-dated events, and blocks events older than 7 days (`> 604,800` seconds) across all `action_source` values so a single stale record cannot cause Meta to reject an entire `/events` batch — while surfacing separate 62-day upload/attribution timing context strictly for `physical_store` events.
 
 4. **Meta-Spec Normalization & Browser SHA-256 Hashing**
    - Normalizes and hashes required `user_data` identifiers (`em`, `ph`, `fn`, `ln`, `ge`, `db`, `ct`, `st`, `zp`, `country`) and recommended `external_id` in browser memory via the Web Crypto API (`crypto.subtle.digest`).

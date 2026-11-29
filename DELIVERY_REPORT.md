@@ -28,15 +28,15 @@
 
 3. **Meta Conversions API (`v25.0`) Validation, Timestamp Conversion & Browser SHA-256 Hashing**
    - Pure TypeScript engine (`src/engine/`) completely decoupled from React components, paired with an ES module Web Worker (`src/workers/validation.worker.ts`) for batches `>= 500` rows.
-   - Timezone-explicit timestamp parser converting dates to 10-digit Unix seconds, rejecting 13-digit milliseconds unless `UNIX_MILLISECONDS` is explicitly selected, blocking ambiguous regional slash dates (`03/04/2026`) in auto mode, blocking future-dated events, and warning on Meta's 7-day standard CAPI batch freshness window and 62-day offline attribution window.
+   - Timezone-explicit timestamp parser converting dates to 10-digit Unix seconds, rejecting 13-digit milliseconds unless `UNIX_MILLISECONDS` is explicitly selected, blocking ambiguous regional slash dates (`03/04/2026`) in auto mode, blocking future-dated events, and blocking events older than 7 days (`> 604,800`s) across all supported `action_source` values so stale records are excluded from valid CAPI JSON and included in excluded-row reports (with separate 62-day upload/attribution timing context surfaced strictly for `physical_store`).
    - Web Crypto SHA-256 normalization and lowercase 64-character hex hashing for required `user_data` fields (`em`, `ph`, `fn`, `ln`, `ge`, `db`, `ct`, `st`, `zp`, `country`) and recommended `external_id`.
    - Double-hashing prevention for pre-hashed 64-character hex digests and strict preservation of unhashed Meta fields (`lead_id`, case-sensitive `fbc`, `fbp`, `client_ip_address`, `client_user_agent`, `subscription_id`, `fb_login_id`, `madid`).
    - Conditional `Purchase` validation requiring valid non-negative numeric `custom_data.value` and ISO 4217 `custom_data.currency`, plus duplicate `event_id` detection (`exclude_subsequent` vs `flag_only`).
 
 4. **Automated Test, Build, Security, Privacy & Responsive QA Results**
    - **TypeScript Strict Check (`npm run typecheck`):** Passed (`0` errors).
-   - **Vitest Unit & RTL Component Suite (`npm test`):** Passed — **5 test files, 28 tests passing (`0` failures)**, including byte-level binary/UTF-16/UTF-8 BOM checks, NIST SHA-256 test vectors, canonical URL preview-hash stripping, and a 2,600-row synthetic batch test.
-   - **Production Bundle (`npm run build`):** Passed — `tsc -b && vite build` produced `dist/index.html` (`2.62 kB`), `dist/assets/index-*.css` (`28.71 kB`), `dist/assets/index-*.js` (`395.72 kB`), and `dist/assets/validation.worker-*.js` (`53.10 kB`).
+   - **Vitest Unit & RTL Component Suite (`npm test`):** Passed — **5 test files, 31 tests passing (`0` failures)**, including byte-level binary/UTF-16/UTF-8 BOM checks, NIST SHA-256 test vectors, exact 7-day boundary and `physical_store`-scoped 62-day regression tests across all 8 non-web `action_source` values, canonical URL preview-hash stripping, and a 2,600-row synthetic batch test.
+   - **Production Bundle (`npm run build`):** Passed — `tsc -b && vite build` produced `dist/index.html` (`2.62 kB`), `dist/assets/index-*.css` (`29.18 kB`), `dist/assets/index-*.js` (`396.93 kB`), and `dist/assets/validation.worker-*.js` (`54.31 kB`).
    - **Production Security Audit (`npm audit --omit=dev`):** Passed — **`0` production vulnerabilities**.
    - **Playwright Chromium E2E Suite (`npm run test:e2e`):** Passed — **5 E2E suites passing (`0` failures)** against `vite preview`:
      - Static SEO endpoints (`/favicon.svg`, `/robots.txt`, `/sitemap.xml`) HTTP `200`, canonical link `https://meta-event-preflight.pages.dev/`, and `0` external font/CDN requests.

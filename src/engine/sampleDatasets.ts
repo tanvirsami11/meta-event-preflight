@@ -198,7 +198,7 @@ export function buildSampleCsvText(
       'Qualified B2B Lead',
       'Qualified in CRM pipeline',
     ],
-    // Row 4: Valid with Warning (>7 days old event_time — triggers Meta 7-day CAPI batch warning)
+    // Row 4: Error (>7 days old event_time — excluded by Meta 7-day CAPI batch rejection rule)
     [
       'evt_crm_1004',
       'Purchase',

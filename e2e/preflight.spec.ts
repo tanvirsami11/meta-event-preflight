@@ -119,12 +119,14 @@ test.describe('Meta Event Preflight — Full E2E, Privacy, Worker & Responsive Q
     await page.goto('/');
 
     const recentDate = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
+    const staleDate = new Date(Date.now() - 10 * 86_400_000).toISOString().slice(0, 10);
     const customCsv = [
       'event_id,event_name,action_source,event_time,email,phone,first_name,zip_code,country,external_id,lead_id,value,currency',
       `evt_c_1,Purchase,physical_store,${recentDate} 14:30:00,${CANARY_EMAIL_1},555-017-9942,Zoë,02138,US,${CANARY_EXT_ID},,199.95,USD`,
       `evt_c_2,Lead,phone_call,${recentDate} 15:00:00,lead.ok@horizon-crm.example,+1 555-018-2211,José,07030,US,CRM-OK-2,987654321012345,,`,
       `evt_c_1,Purchase,physical_store,${recentDate} 14:30:00,${CANARY_EMAIL_1},555-017-9942,Zoë,02138,US,${CANARY_EXT_ID},,199.95,USD`,
       `evt_c_4,Purchase,physical_store,,${CANARY_EMAIL_2},+1 555-012-0000,Liam,10001,US,CRM-BAD-4,,TBD,EURO`,
+      `evt_c_5,Purchase,email,${staleDate} 12:00:00,stale.row@horizon-crm.example,+1 555-013-9090,Maya,94107,US,CRM-STALE-5,,75.00,USD`,
     ].join('\r\n');
 
     await page.locator('#crm-file-upload-input').setInputFiles({
@@ -140,9 +142,9 @@ test.describe('Meta Event Preflight — Full E2E, Privacy, Worker & Responsive Q
     await page.locator('#timezone-select').selectOption('America/New_York');
     await page.locator('#phone-country-select').selectOption('1');
 
-    await page.getByRole('button', { name: /Validate 4 Rows/i }).click();
+    await page.getByRole('button', { name: /Validate 5 Rows/i }).click();
     await expect(
-      page.getByText(/2 of 4 events \(50%\) are valid for CAPI JSON export/i)
+      page.getByText(/2 of 5 events \(40%\) are valid for CAPI JSON export/i)
     ).toBeVisible();
 
     await page.getByRole('button', { name: /Preview & Export Results/i }).click();
@@ -180,8 +182,10 @@ test.describe('Meta Event Preflight — Full E2E, Privacy, Worker & Responsive Q
     const csvPath = await csvDownload.path();
     expect(csvPath).toBeTruthy();
     const downloadedExcludedCsv = await fs.readFile(csvPath!, 'utf8');
+    expect(downloadedExcludedCsv).toContain('EVENT_TIME_OLDER_THAN_7_DAYS');
+    expect(downloadedExcludedCsv).not.toContain('62-day');
     const parsedExcluded = Papa.parse<string[]>(downloadedExcludedCsv.trim(), { header: false });
-    expect(parsedExcluded.data).toHaveLength(3); // 1 header + 2 excluded rows
+    expect(parsedExcluded.data).toHaveLength(4); // 1 header + 3 excluded rows (duplicate + invalid purchase + >7d stale)
 
     // Check browser storage
     const storageDump = await page.evaluate(() => {

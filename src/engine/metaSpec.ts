@@ -3,6 +3,7 @@
  *
  * Official Documentation Reviewed:
  * - Overview: https://developers.facebook.com/docs/marketing-api/conversions-api/
+ * - Offline Events CAPI Guide: https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events
  * - Parameters (v25.0): https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/v25.0/
  * - Customer Information Parameters: https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/customer-information-parameters/
  *
@@ -10,18 +11,28 @@
  * - Reviewed Date: 2026-11-29
  * - Schema Target: Current Meta Conversions API Server-Event (`{"data": [...]}`)
  * - Deprecated Endpoints Excluded: Dedicated Offline Conversions API (`/{offline_conversion_data_set_id}/events`) and `match_keys` are NOT used.
+ * - Timestamp Freshness vs. Physical-Store Timing Guidance:
+ *   Meta's Conversions API and Offline Events documentation state that `/events` requests containing any `event_time`
+ *   more than 7 days in the past are rejected in full. Separately, Meta's offline/physical-store documentation discusses
+ *   a 62-day window for `physical_store` upload/attribution timing context (while some parameter notes mention 62 days
+ *   specifically under `physical_store`). Because any >7-day event in a standard `/events` payload risks rejecting the
+ *   entire batch, >7-day timestamps are treated as blocking errors across all action sources, and 62-day timing context
+ *   is surfaced strictly as explanatory guidance when `action_source === "physical_store"`.
  */
 
 export const META_SPEC_REFERENCE = {
   apiVersionReviewed: 'v25.0',
   reviewedDate: '2026-11-29',
   primaryDocsUrl: 'https://developers.facebook.com/docs/marketing-api/conversions-api/',
-  parametersDocsUrl: 'https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/v25.0/',
+  offlineEventsDocsUrl:
+    'https://developers.facebook.com/documentation/ads-commerce/conversions-api/offline-events',
+  parametersDocsUrl:
+    'https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/v25.0/',
   maxFileSizeBytes: 15 * 1024 * 1024, // 15 MB browser memory-safe cap
   maxRowsAllowed: 50_000,
   workerThresholdRows: 500,
   standardFreshnessWindowDays: 7,
-  extendedAttributionWindowDays: 62,
+  physicalStoreGuidanceWindowDays: 62,
 } as const;
 
 export const NON_WEB_ACTION_SOURCES = [

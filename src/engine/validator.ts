@@ -263,7 +263,8 @@ export async function validateDataset(
         rawEventTime,
         config.dateFormatPreference,
         config.timezone,
-        referenceNowUnix
+        referenceNowUnix,
+        validActionSource
       );
 
       if (!tsResult.valid || tsResult.unixSeconds === null) {
