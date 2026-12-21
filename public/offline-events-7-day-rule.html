@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Offline Events 7-Day Rule — Why Old Events Reject the Whole Batch</title>
+<meta name="description" content="Meta rejects Conversions API requests containing events older than 7 days. Learn how the 7-day rule works, how the 62-day physical_store guidance differs, and how to check your file.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://meta-event-preflight.pages.dev/offline-events-7-day-rule.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Meta Offline Events 7-Day Rule — Why Old Events Reject the Whole Batch">
+<meta property="og:description" content="Meta rejects Conversions API requests containing events older than 7 days. Learn how the 7-day rule works, how the 62-day physical_store guidance differs, and how to check your file.">
+<meta property="og:url" content="https://meta-event-preflight.pages.dev/offline-events-7-day-rule.html">
+<meta property="og:site_name" content="Meta Event Preflight">
+<meta property="og:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Meta Offline Events 7-Day Rule — Why Old Events Reject the Whole Batch">
+<meta name="twitter:description" content="Meta rejects Conversions API requests containing events older than 7 days. Learn how the 7-day rule works, how the 62-day physical_store guidance differs, and how to check your file.">
+<meta name="twitter:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How old can a Meta offline event be?", "acceptedAnswer": {"@type": "Answer", "text": "For standard Conversions API /events requests, event_time must not be more than 7 days in the past and must not be in the future. Older events risk rejection of the whole request."}}, {"@type": "Question", "name": "Does the 62-day window override the 7-day rule?", "acceptedAnswer": {"@type": "Answer", "text": "No. The 62-day figure is physical_store upload/attribution timing guidance. It does not make events older than 7 days safe in a standard Conversions API request."}}, {"@type": "Question", "name": "How often should I send offline conversions?", "acceptedAnswer": {"@type": "Answer", "text": "Daily is ideal. Weekly is the practical maximum if you want every event to stay inside the 7-day window."}}]}</script>
+<style>
+:root{--page:#F5F7FB;--surface:#fff;--ink:#172033;--secondary:#475569;--muted:#64748B;--line:#E2E8F0;--brand:#3157D5;--brand-hover:#2647B9;--subtle:#EEF2FF}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 0}
+.logo{font-weight:700;color:var(--ink);text-decoration:none}
+.nav a{color:var(--brand);text-decoration:none;font-weight:600}
+main{padding:40px 0 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:32px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 12px}h2{font-size:1.3rem;margin:32px 0 8px}h3{margin:22px 0 6px}
+p,li{color:var(--secondary)} .lede{font-size:1.08rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--subtle);padding:1px 6px;border-radius:6px;font-size:.92em;color:var(--ink)}
+pre{background:#172033;color:#E2E8F0;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle)}
+.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:9px;margin:10px 10px 4px 0}
+.cta:hover{background:var(--brand-hover)}
+.cta.secondary{background:var(--surface);color:var(--brand);border:1px solid var(--brand)}
+.note{background:var(--subtle);border:1px solid #C7D2FE;border-radius:10px;padding:14px 18px;margin:20px 0}
+footer{border-top:1px solid var(--line);background:var(--surface);padding:26px 0;font-size:.88rem;color:var(--muted)}
+footer a{color:var(--brand)} .links{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px}
+@media(max-width:640px){.card{padding:22px}h1{font-size:1.6rem}table{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="/">Meta Event Preflight</a><a href="/">Open the free validator</a></div></header>
+<main><div class="wrap"><article class="card">
+
+<h1>The Meta offline events 7-day rule</h1>
+<p class="lede">Send a Conversions API request containing an event whose <code>event_time</code> is more than 7 days in the past, and Meta can reject the <strong>entire request</strong> — including the fresh, valid events in the same batch. One stale CRM row can quietly cost you a whole upload.</p>
+<h2>How the rule works</h2>
+<ul>
+<li><code>event_time</code> is when the conversion actually happened, as a Unix timestamp in seconds — not when you exported or uploaded the file.</li>
+<li>Events must not be in the future, and must be no more than 7 days old at send time for standard <code>/events</code> requests.</li>
+<li>Because rejection applies to the request, a single old row mixed into a large batch puts every other row at risk.</li>
+</ul>
+<h2>What about the 62-day window?</h2>
+<p>Meta's offline and physical-store documentation also discusses a 62-day window in the context of <code>physical_store</code> upload and attribution timing. That guidance does not make it safe to include events older than 7 days in a standard Conversions API request. The safe operating rule is: <strong>treat anything older than 7 days as blocked</strong>, and treat the 62-day figure as attribution context for in-store events, not as permission to send stale batches.</p>
+<h2>How to stay inside the rule</h2>
+<ol>
+<li>Export and send offline conversions on a regular cadence — daily is ideal, weekly is the practical maximum.</li>
+<li>Filter your export by conversion date, not record-creation date, and exclude anything older than 7 days before sending.</li>
+<li>Keep timezones explicit. A timestamp near the boundary can fall outside the window purely through a timezone mistake.</li>
+<li>Validate before sending: check for future timestamps, stale rows and duplicates in one pass.</li>
+</ol>
+<p>Meta Event Preflight blocks future and older-than-7-day events during local validation, separates them into an excluded-rows report, and surfaces the 62-day guidance only where <code>action_source</code> is <code>physical_store</code> — so the clean payload you export is safe to send.</p>
+
+<div class="note"><strong>Check your own file free:</strong> Meta Event Preflight validates CRM/POS CSV or TSV exports locally in your browser — no uploads, no account. <br><a class="cta" href="/">Run the free preflight check</a></div>
+</article></div></main>
+<footer><div class="wrap"><nav class="links" aria-label="Guides and legal"><a href="/">Tool</a><a href="/offline-conversions-csv-template.html">CSV template</a><a href="/meta-capi-sha256-hashing-guide.html">SHA-256 hashing guide</a><a href="/offline-events-7-day-rule.html">7-day rule</a><a href="/crm-to-meta-conversions-api.html">CRM workflow</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+<p>Meta Event Preflight is an independent utility and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. Rules summarised from Meta Conversions API documentation (v25.0, reviewed 2026-11-29); always confirm against the official docs before sending production events. Passing a local check does not guarantee Meta acceptance, matching, or attribution.</p></div></footer>
+</body>
+</html>

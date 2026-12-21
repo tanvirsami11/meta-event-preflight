@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppFooter } from './components/AppFooter';
+import { AuditOffer } from './components/AuditOffer';
 import { AppHeader, type WorkflowStage } from './components/AppHeader';
 import { ExportStage } from './components/ExportStage';
 import { MappingStage } from './components/MappingStage';
@@ -266,6 +267,8 @@ export function App() {
             onStartNewImport={handleRemoveDataset}
           />
         )}
+
+        <AuditOffer />
       </main>
 
       <AppFooter />

@@ -2,10 +2,35 @@ import React from 'react';
 import { Lock, ExternalLink } from 'lucide-react';
 import { META_SPEC_REFERENCE } from '../engine/metaSpec';
 
+const FOOTER_LINKS: ReadonlyArray<{ label: string; href: string }> = [
+  { label: 'Offline conversions CSV template', href: '/offline-conversions-csv-template.html' },
+  { label: 'SHA-256 hashing guide', href: '/meta-capi-sha256-hashing-guide.html' },
+  { label: 'The 7-day rule', href: '/offline-events-7-day-rule.html' },
+  { label: 'CRM to Conversions API workflow', href: '/crm-to-meta-conversions-api.html' },
+  { label: 'Sample CSV download', href: '/sample-offline-conversions.csv' },
+  { label: 'Privacy policy', href: '/privacy.html' },
+  { label: 'Terms of use', href: '/terms.html' },
+];
+
 export const AppFooter: React.FC = () => {
   return (
     <footer className="mt-12 border-t border-line bg-surface">
       <div className="mx-auto max-w-[1180px] px-4 py-8 md:px-6">
+        <nav aria-label="Guides and legal" className="mb-7">
+          <p className="mb-2.5 text-sm font-semibold text-ink">Guides &amp; legal</p>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2">
+            {FOOTER_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  className="text-xs font-medium text-brand hover:text-brand-hover hover:underline"
+                >
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <div className="grid gap-6 md:grid-cols-2">
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-sm font-semibold text-ink">

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meta Offline Conversions CSV Template — Free Download & Column Guide</title>
+<meta name="description" content="Download a free sample CSV template for Meta offline conversions and learn the required columns: event_name, event_time, action_source, event_id, hashed identifiers, value and currency.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://meta-event-preflight.pages.dev/offline-conversions-csv-template.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Meta Offline Conversions CSV Template — Free Download & Column Guide">
+<meta property="og:description" content="Download a free sample CSV template for Meta offline conversions and learn the required columns: event_name, event_time, action_source, event_id, hashed identifiers, value and currency.">
+<meta property="og:url" content="https://meta-event-preflight.pages.dev/offline-conversions-csv-template.html">
+<meta property="og:site_name" content="Meta Event Preflight">
+<meta property="og:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Meta Offline Conversions CSV Template — Free Download & Column Guide">
+<meta name="twitter:description" content="Download a free sample CSV template for Meta offline conversions and learn the required columns: event_name, event_time, action_source, event_id, hashed identifiers, value and currency.">
+<meta name="twitter:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What columns does a Meta offline conversions CSV need?", "acceptedAnswer": {"@type": "Answer", "text": "At minimum event_name, event_time and action_source, plus at least one customer identifier such as email or phone. Purchase events also need value and currency. A unique event_id per row is strongly recommended for deduplication."}}, {"@type": "Question", "name": "Can I upload this CSV directly to Meta?", "acceptedAnswer": {"@type": "Answer", "text": "The template is a starting point for your export. Identifiers still need normalising and SHA-256 hashing, and events must be sent through the Conversions API to your dataset. Meta Event Preflight prepares and validates that payload locally in your browser."}}, {"@type": "Question", "name": "Is the sample data real?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every row in the downloadable template is synthetic example data."}}]}</script>
+<style>
+:root{--page:#F5F7FB;--surface:#fff;--ink:#172033;--secondary:#475569;--muted:#64748B;--line:#E2E8F0;--brand:#3157D5;--brand-hover:#2647B9;--subtle:#EEF2FF}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 0}
+.logo{font-weight:700;color:var(--ink);text-decoration:none}
+.nav a{color:var(--brand);text-decoration:none;font-weight:600}
+main{padding:40px 0 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:32px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 12px}h2{font-size:1.3rem;margin:32px 0 8px}h3{margin:22px 0 6px}
+p,li{color:var(--secondary)} .lede{font-size:1.08rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--subtle);padding:1px 6px;border-radius:6px;font-size:.92em;color:var(--ink)}
+pre{background:#172033;color:#E2E8F0;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle)}
+.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:9px;margin:10px 10px 4px 0}
+.cta:hover{background:var(--brand-hover)}
+.cta.secondary{background:var(--surface);color:var(--brand);border:1px solid var(--brand)}
+.note{background:var(--subtle);border:1px solid #C7D2FE;border-radius:10px;padding:14px 18px;margin:20px 0}
+footer{border-top:1px solid var(--line);background:var(--surface);padding:26px 0;font-size:.88rem;color:var(--muted)}
+footer a{color:var(--brand)} .links{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px}
+@media(max-width:640px){.card{padding:22px}h1{font-size:1.6rem}table{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="/">Meta Event Preflight</a><a href="/">Open the free validator</a></div></header>
+<main><div class="wrap"><article class="card">
+
+<h1>Meta offline conversions CSV template</h1>
+<p class="lede">Offline conversions — in-store purchases, phone sales, CRM stage changes — now reach Meta through the Conversions API as server events. Before you can send them, your CRM or POS export needs the right columns, in the right format. This page gives you a working template and explains every column.</p>
+<a class="cta" href="/sample-offline-conversions.csv" download>Download the sample CSV template</a>
+<a class="cta secondary" href="/">Validate my CSV free</a>
+<h2>Required columns</h2>
+<table>
+<tr><th>Column</th><th>What goes in it</th><th>Notes</th></tr>
+<tr><td><code>event_name</code></td><td>Standard event such as <code>Purchase</code> or <code>Lead</code>, or a custom name</td><td>Use the exact event name your dataset expects</td></tr>
+<tr><td><code>event_time</code></td><td>When the conversion actually happened</td><td>Converted to a Unix timestamp in seconds; must not be in the future or more than 7 days old when sent</td></tr>
+<tr><td><code>action_source</code></td><td>Where it happened: <code>physical_store</code>, <code>phone_call</code>, <code>system_generated</code>, <code>email</code>, <code>chat</code>, <code>business_messaging</code>, <code>app</code> or <code>other</code></td><td>Never guess <code>website</code> for offline events</td></tr>
+<tr><td><code>event_id</code></td><td>Unique ID per event, e.g. order number</td><td>Recommended; Meta uses it to deduplicate retries</td></tr>
+</table>
+<h2>Customer identifier columns</h2>
+<p>Meta matches events to people using <code>user_data</code>. Include at least one identifier per row — more identifiers generally means better matching. Email, phone, name, city, state, postal code, country, gender and date of birth must be normalised and SHA-256 hashed before sending (see our <a href="/meta-capi-sha256-hashing-guide.html">hashing guide</a>). Your CRM's own customer ID can go in <code>external_id</code>. Click and browser IDs (<code>fbc</code>, <code>fbp</code>) and Meta lead IDs (<code>lead_id</code>) must <strong>never</strong> be hashed.</p>
+<h2>Purchase value columns</h2>
+<p>For <code>Purchase</code> events include <code>value</code> and <code>currency</code> (ISO 4217 code such as <code>USD</code> or <code>EUR</code>), plus <code>order_id</code> where available. Values should be the real transaction amount, not a rounded estimate.</p>
+<h2>Example rows</h2>
+<pre><code>event_name,event_time,action_source,event_id,email,phone,value,currency
+Purchase,2026-12-18T14:30:00+01:00,physical_store,order-1001,alice.example@example.com,+1 415 555 0101,129.99,USD
+Lead,2026-12-19T09:15:00+01:00,system_generated,lead-2001,carol.example@example.com,+36 30 555 0103,,</code></pre>
+<p>The downloadable template contains synthetic example rows only — replace them with your export, keep the header row, and run the file through the validator before sending anything to Meta.</p>
+<h2>Common template mistakes</h2>
+<ul>
+<li>Ambiguous dates such as <code>03/04/2026</code> with no timezone — export ISO 8601 with an offset, or state the timezone explicitly.</li>
+<li>Phone numbers without country codes — Meta expects digits including the country code before hashing.</li>
+<li>Duplicate <code>event_id</code> values across rows, which can cause events to be deduplicated away.</li>
+<li>Events older than 7 days mixed into a batch — see the <a href="/offline-events-7-day-rule.html">7-day rule</a>.</li>
+<li>Already-hashed identifiers hashed a second time, which breaks matching silently.</li>
+</ul>
+
+<div class="note"><strong>Check your own file free:</strong> Meta Event Preflight validates CRM/POS CSV or TSV exports locally in your browser — no uploads, no account. <br><a class="cta" href="/">Run the free preflight check</a></div>
+</article></div></main>
+<footer><div class="wrap"><nav class="links" aria-label="Guides and legal"><a href="/">Tool</a><a href="/offline-conversions-csv-template.html">CSV template</a><a href="/meta-capi-sha256-hashing-guide.html">SHA-256 hashing guide</a><a href="/offline-events-7-day-rule.html">7-day rule</a><a href="/crm-to-meta-conversions-api.html">CRM workflow</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+<p>Meta Event Preflight is an independent utility and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. Rules summarised from Meta Conversions API documentation (v25.0, reviewed 2026-11-29); always confirm against the official docs before sending production events. Passing a local check does not guarantee Meta acceptance, matching, or attribution.</p></div></footer>
+</body>
+</html>

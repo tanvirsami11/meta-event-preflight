@@ -90,9 +90,15 @@ describe('End-to-End React Component User Workflows', () => {
     const user = userEvent.setup();
     render(<App />);
 
+    // Use a recent timestamp so the row stays inside Meta's 7-day freshness window
+    // whenever the suite runs (a hardcoded date silently expires).
+    const recentEventTime = new Date(Date.now() - 24 * 60 * 60 * 1000)
+      .toISOString()
+      .slice(0, 19)
+      .replace('T', ' ');
     const csv = [
       'event_id,event_name,event_time,email,phone,value,currency',
-      'ord_fix_1,Purchase,2026-11-27 15:00:00,buyer@fixme.example,555-014-9988,85.00,USD',
+      `ord_fix_1,Purchase,${recentEventTime},buyer@fixme.example,555-014-9988,85.00,USD`,
     ].join('\n');
 
     const file = new File([new TextEncoder().encode(csv)], 'needs-settings.csv', {

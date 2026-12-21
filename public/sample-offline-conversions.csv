@@ -1,0 +1,5 @@
+event_name,event_time,action_source,event_id,email,phone,first_name,last_name,city,state,zip,country,external_id,value,currency,order_id
+Purchase,2026-12-18T14:30:00+01:00,physical_store,order-1001,alice.example@example.com,+1 415 555 0101,Alice,Example,San Francisco,CA,94110,US,CRM-1001,129.99,USD,ORD-1001
+Purchase,2026-12-18T16:05:00+01:00,phone_call,order-1002,bob.example@example.com,+44 20 7946 0958,Bob,Example,London,,SW1A 1AA,GB,CRM-1002,89.50,GBP,ORD-1002
+Lead,2026-12-19T09:15:00+01:00,system_generated,lead-2001,carol.example@example.com,+36 30 555 0103,Carol,Example,Budapest,,1011,HU,CRM-2001,,,LEAD-2001
+Purchase,2026-12-19T11:40:00+01:00,physical_store,order-1003,dan.example@example.com,+49 30 555 0104,Dan,Example,Berlin,,10115,DE,CRM-1003,59.00,EUR,ORD-1003

@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM to Meta Conversions API — Offline Events Workflow for Agencies</title>
+<meta name="description" content="A practical workflow for sending CRM, POS and phone-sale conversions to Meta: export, map columns, validate, hash identifiers, deduplicate, and send — without uploading customer data to a third party.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://meta-event-preflight.pages.dev/crm-to-meta-conversions-api.html">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:type" content="article">
+<meta property="og:title" content="CRM to Meta Conversions API — Offline Events Workflow for Agencies">
+<meta property="og:description" content="A practical workflow for sending CRM, POS and phone-sale conversions to Meta: export, map columns, validate, hash identifiers, deduplicate, and send — without uploading customer data to a third party.">
+<meta property="og:url" content="https://meta-event-preflight.pages.dev/crm-to-meta-conversions-api.html">
+<meta property="og:site_name" content="Meta Event Preflight">
+<meta property="og:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CRM to Meta Conversions API — Offline Events Workflow for Agencies">
+<meta name="twitter:description" content="A practical workflow for sending CRM, POS and phone-sale conversions to Meta: export, map columns, validate, hash identifiers, deduplicate, and send — without uploading customer data to a third party.">
+<meta name="twitter:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I send CRM conversions to Meta?", "acceptedAnswer": {"@type": "Answer", "text": "Export recent conversions with timestamps, action_source, unique event IDs and customer identifiers; map and validate the columns; normalise and SHA-256 hash identifiers; then send the events to your dataset through the Conversions API."}}, {"@type": "Question", "name": "How often should agencies send offline events?", "acceptedAnswer": {"@type": "Answer", "text": "Daily is ideal and weekly is the practical maximum, because standard Conversions API requests reject events older than 7 days."}}, {"@type": "Question", "name": "Does Meta Event Preflight upload my client's CRM file?", "acceptedAnswer": {"@type": "Answer", "text": "No. Processing happens locally in your browser. Files are not uploaded to a server or stored in browser storage."}}]}</script>
+<style>
+:root{--page:#F5F7FB;--surface:#fff;--ink:#172033;--secondary:#475569;--muted:#64748B;--line:#E2E8F0;--brand:#3157D5;--brand-hover:#2647B9;--subtle:#EEF2FF}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
+header{background:var(--surface);border-bottom:1px solid var(--line)}
+.wrap{max-width:880px;margin:0 auto;padding:0 20px}
+.nav{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:16px 0}
+.logo{font-weight:700;color:var(--ink);text-decoration:none}
+.nav a{color:var(--brand);text-decoration:none;font-weight:600}
+main{padding:40px 0 56px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:32px}
+h1{font-size:2rem;line-height:1.2;margin:0 0 12px}h2{font-size:1.3rem;margin:32px 0 8px}h3{margin:22px 0 6px}
+p,li{color:var(--secondary)} .lede{font-size:1.08rem}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--subtle);padding:1px 6px;border-radius:6px;font-size:.92em;color:var(--ink)}
+pre{background:#172033;color:#E2E8F0;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
+pre code{background:none;color:inherit;padding:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--subtle)}
+.cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:9px;margin:10px 10px 4px 0}
+.cta:hover{background:var(--brand-hover)}
+.cta.secondary{background:var(--surface);color:var(--brand);border:1px solid var(--brand)}
+.note{background:var(--subtle);border:1px solid #C7D2FE;border-radius:10px;padding:14px 18px;margin:20px 0}
+footer{border-top:1px solid var(--line);background:var(--surface);padding:26px 0;font-size:.88rem;color:var(--muted)}
+footer a{color:var(--brand)} .links{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px}
+@media(max-width:640px){.card{padding:22px}h1{font-size:1.6rem}table{font-size:.86rem}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav"><a class="logo" href="/">Meta Event Preflight</a><a href="/">Open the free validator</a></div></header>
+<main><div class="wrap"><article class="card">
+
+<h1>CRM to Meta Conversions API: the offline events workflow</h1>
+<p class="lede">If sales close in a CRM, a shop or on the phone, Meta never sees them unless you send them back as offline events. Done well, that feedback improves optimisation and reporting. Done badly, events are rejected, duplicated or matched to nobody. This is the workflow that avoids all three.</p>
+<h2>Step 1 — Export the right rows</h2>
+<p>Export conversions from the last 7 days with: event name, conversion timestamp (with timezone), where it happened, a unique event/order ID, customer identifiers (email, phone, name, address), and value plus currency for purchases. Start from our <a href="/offline-conversions-csv-template.html">CSV template</a> if your export shape is flexible.</p>
+<h2>Step 2 — Map columns explicitly</h2>
+<p>Map each export column to its Meta field deliberately. Ambiguous headers — a generic <code>id</code> or <code>date</code> column — should be confirmed by a human, not guessed by a script. Set <code>action_source</code> truthfully: <code>physical_store</code> for in-person sales, <code>phone_call</code> for phone sales, <code>system_generated</code> for CRM stage changes. Never label offline events as <code>website</code>.</p>
+<h2>Step 3 — Validate before you send</h2>
+<ul>
+<li>Timestamps: real conversion time, explicit timezone, inside the <a href="/offline-events-7-day-rule.html">7-day rule</a>, never in the future.</li>
+<li>Identifiers: normalised and SHA-256 hashed per the <a href="/meta-capi-sha256-hashing-guide.html">hashing guide</a>; <code>fbc</code>/<code>fbp</code>/<code>lead_id</code> left unhashed.</li>
+<li>Duplicates: unique <code>event_id</code> per event so retries deduplicate instead of double-counting.</li>
+<li>Values: real transaction value and ISO currency code on every <code>Purchase</code>.</li>
+</ul>
+<h2>Step 4 — Send to your dataset</h2>
+<p>Events are sent to your dataset through the Conversions API with your access token. Keep tokens out of spreadsheets and shared drives, send on a daily or weekly cadence, and check Events Manager diagnostics after each of the first few sends.</p>
+<h2>Privacy note for agencies</h2>
+<p>Client CRM exports are sensitive. Prefer tooling that processes files locally: Meta Event Preflight runs entirely in your browser, never uploads the file, and masks identifiers in its diagnostics and excluded-row reports, so client data does not pass through another vendor's servers just to be checked.</p>
+<h2>Want a second pair of eyes?</h2>
+<p>If you would rather have your export checked and fixed for you, we offer a paid CSV audit: send your export structure or validation report and receive a Meta-ready file plus an error report within 48 hours. Start from the tool page to request an audit.</p>
+
+<div class="note"><strong>Check your own file free:</strong> Meta Event Preflight validates CRM/POS CSV or TSV exports locally in your browser — no uploads, no account. <br><a class="cta" href="/">Run the free preflight check</a></div>
+</article></div></main>
+<footer><div class="wrap"><nav class="links" aria-label="Guides and legal"><a href="/">Tool</a><a href="/offline-conversions-csv-template.html">CSV template</a><a href="/meta-capi-sha256-hashing-guide.html">SHA-256 hashing guide</a><a href="/offline-events-7-day-rule.html">7-day rule</a><a href="/crm-to-meta-conversions-api.html">CRM workflow</a><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a></nav>
+<p>Meta Event Preflight is an independent utility and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. Rules summarised from Meta Conversions API documentation (v25.0, reviewed 2026-11-29); always confirm against the official docs before sending production events. Passing a local check does not guarantee Meta acceptance, matching, or attribution.</p></div></footer>
+</body>
+</html>
