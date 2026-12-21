@@ -7,8 +7,9 @@ const AUDIT_ISSUE_URL =
   '&body=' +
   encodeURIComponent(
     [
-      'I would like a paid offline-conversions CSV audit.',
+      'I would like a paid conversion-upload audit (Meta, Google Ads, or both).',
       '',
+      '- Platforms (Meta / Google Ads / both):',
       '- Source system (CRM/POS/other):',
       '- Approximate rows per export:',
       '- How often you send events:',
@@ -31,8 +32,9 @@ export const AuditOffer: React.FC = () => {
             <h2 id="audit-offer-heading">Want your export checked and fixed for you?</h2>
           </div>
           <p className="text-sm leading-relaxed text-ink-secondary">
-            Paid CSV audit for agencies and operators: send your export structure or validation
-            report and get back a Meta-ready file plus a plain-English error report within 48
+            Paid conversion-upload audit for agencies and operators, covering Meta Conversions API
+            and Google Ads offline/enhanced conversions: send your export structure or validation
+            report and get back upload-ready files plus a plain-English error report within 48
             hours. <strong className="text-ink">$49 launch price</strong> (standard $99). No real
             customer data changes hands until we agree a secure transfer method.
           </p>
