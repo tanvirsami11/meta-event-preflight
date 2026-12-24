@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #F3F8F5;
+  --bg-page: #F7FAF8;
   --surface-primary: #FFFFFF;
-  --surface-secondary: #EDF5F1;
-  --text-primary: #10201D;
-  --text-secondary: #5A6E68;
+  --surface-secondary: #EFF7F3;
+  --text-primary: #0B2E2A;
+  --text-secondary: #5C7370;
   --text-muted: #8AA39B;
-  --border-default: #DCE8E3;
+  --border-default: #DCE9E4;
   --border-strong: #BFD5CD;
-  --brand-primary: #0B5A52;
-  --brand-hover: #08443E;
-  --brand-subtle: #DFF3EC;
-  --focus-ring: #5FB8A6;
+  --brand-primary: #0E7C6B;
+  --brand-hover: #0A5F53;
+  --brand-subtle: #CFF3E6;
+  --focus-ring: #2FBF9B;
 
   --success-text: #0F766E;
   --success-bg: #ECFDF5;
@@ -35,18 +35,18 @@
 }
 
 @theme {
-  --color-page: #F3F8F5;
+  --color-page: #F7FAF8;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #EDF5F1;
-  --color-ink: #10201D;
-  --color-ink-secondary: #5A6E68;
+  --color-surface-secondary: #EFF7F3;
+  --color-ink: #0B2E2A;
+  --color-ink-secondary: #5C7370;
   --color-ink-muted: #8AA39B;
-  --color-line: #DCE8E3;
+  --color-line: #DCE9E4;
   --color-line-strong: #BFD5CD;
-  --color-brand: #0B5A52;
-  --color-brand-hover: #08443E;
-  --color-brand-subtle: #DFF3EC;
-  --color-focus: #5FB8A6;
+  --color-brand: #0E7C6B;
+  --color-brand-hover: #0A5F53;
+  --color-brand-subtle: #CFF3E6;
+  --color-focus: #2FBF9B;
 
   --color-success-ink: #0F766E;
   --color-success-surface: #ECFDF5;
@@ -63,7 +63,7 @@
   --color-neutral-ink: #43554F;
   --color-neutral-surface: #EAF2EE;
 
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-sans: 'Plus Jakarta Sans','Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
@@ -83,6 +83,6 @@
 }
 
 /* Brand System 2026-12-24: identical teal/mint tokens, UX polish */
-::selection{background:#DFF3EC;color:#08443E}
-:focus-visible{outline:2px solid #5FB8A6;outline-offset:2px}
+::selection{background:#CFF3E6;color:#0A5F53}
+:focus-visible{outline:2px solid #2FBF9B;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

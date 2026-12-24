@@ -1,29 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" role="img" aria-label="Meta Event Preflight">
-  <rect width="1200" height="630" fill="#10201D"/>
+  <rect width="1200" height="630" fill="#0B2E2A"/>
   <rect x="72" y="72" width="1056" height="486" rx="36" fill="#FFFFFF"/>
-  <rect x="72" y="72" width="1056" height="14" rx="7" fill="#0B5A52"/>
+  <rect x="72" y="72" width="1056" height="14" rx="7" fill="#0E7C6B"/>
   <g transform="translate(128 150)">
-    <rect width="96" height="96" rx="24" fill="#0B5A52"/>
-    <rect x="18" y="21" width="60" height="54" rx="12" fill="#DFF3EC" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="4"/>
+    <rect width="96" height="96" rx="24" fill="#0E7C6B"/>
+    <rect x="18" y="21" width="60" height="54" rx="12" fill="#CFF3E6" fill-opacity="0.16" stroke="#FFFFFF" stroke-width="4"/>
     <path d="M32 39H53" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
-    <path d="M32 51H45" stroke="#5FB8A6" stroke-width="5" stroke-linecap="round"/>
+    <path d="M32 51H45" stroke="#2FBF9B" stroke-width="5" stroke-linecap="round"/>
     <circle cx="63" cy="54" r="12" fill="#FFFFFF"/>
-    <path d="M57.8 54.3L61.5 58L68.7 50.4" stroke="#0B5A52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M57.8 54.3L61.5 58L68.7 50.4" stroke="#0E7C6B" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
   </g>
-  <text x="256" y="205" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="700" fill="#10201D">Meta Event Preflight</text>
-  <text x="128" y="330" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="600" fill="#0B5A52">Validate &amp; hash CRM offline events</text>
-  <text x="128" y="390" font-family="Inter, Arial, sans-serif" font-size="32" fill="#5A6E68">for the Meta Conversions API — locally in your browser.</text>
+  <text x="256" y="205" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="700" fill="#0B2E2A">Meta Event Preflight</text>
+  <text x="128" y="330" font-family="Inter, Arial, sans-serif" font-size="40" font-weight="600" fill="#0E7C6B">Validate &amp; hash CRM offline events</text>
+  <text x="128" y="390" font-family="Inter, Arial, sans-serif" font-size="32" fill="#5C7370">for the Meta Conversions API — locally in your browser.</text>
   <g font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600">
-    <rect x="128" y="445" width="300" height="56" rx="28" fill="#DFF3EC"/>
-    <text x="158" y="482" fill="#0B5A52">SHA-256 normalisation</text>
-    <rect x="452" y="445" width="262" height="56" rx="28" fill="#DFF3EC"/>
-    <text x="482" y="482" fill="#0B5A52">7-day rule checks</text>
-    <rect x="738" y="445" width="274" height="56" rx="28" fill="#DFF3EC"/>
-    <text x="768" y="482" fill="#0B5A52">No file uploads</text>
+    <rect x="128" y="445" width="300" height="56" rx="28" fill="#CFF3E6"/>
+    <text x="158" y="482" fill="#0E7C6B">SHA-256 normalisation</text>
+    <rect x="452" y="445" width="262" height="56" rx="28" fill="#CFF3E6"/>
+    <text x="482" y="482" fill="#0E7C6B">7-day rule checks</text>
+    <rect x="738" y="445" width="274" height="56" rx="28" fill="#CFF3E6"/>
+    <text x="768" y="482" fill="#0E7C6B">No file uploads</text>
   </g>
 </svg>
 
 /* Brand System 2026-12-24: identical teal/mint tokens, UX polish */
-::selection{background:#DFF3EC;color:#08443E}
-:focus-visible{outline:2px solid #5FB8A6;outline-offset:2px}
+::selection{background:#CFF3E6;color:#0A5F53}
+:focus-visible{outline:2px solid #2FBF9B;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

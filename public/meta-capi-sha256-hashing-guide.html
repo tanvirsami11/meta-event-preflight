@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which Meta Conversions API fields must be SHA-256 hashed?", "acceptedAnswer": {"@type": "Answer", "text": "Email, phone, first and last name, city, state, postal code, country, gender and date of birth must be normalised and SHA-256 hashed. external_id is recommended to be hashed."}}, {"@type": "Question", "name": "Which fields must never be hashed?", "acceptedAnswer": {"@type": "Answer", "text": "fbc, fbp, lead_id, client_ip_address and client_user_agent are sent in their original form. Hashing them breaks matching."}}, {"@type": "Question", "name": "What happens if I hash an already-hashed value?", "acceptedAnswer": {"@type": "Answer", "text": "The result will not match anything Meta holds, so the event effectively matches nobody. Already-hashed 64-character hex values should be passed through unchanged."}}]}</script>
 <style>
-:root{--page:#F3F8F5;--surface:#fff;--ink:#10201D;--secondary:#43554F;--muted:#5A6E68;--line:#DCE8E3;--brand:#0B5A52;--brand-hover:#08443E;--subtle:#DFF3EC}
+:root{--page:#F7FAF8;--surface:#fff;--ink:#0B2E2A;--secondary:#43554F;--muted:#5C7370;--line:#DCE9E4;--brand:#0E7C6B;--brand-hover:#0A5F53;--subtle:#CFF3E6}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
 header{background:var(--surface);border-bottom:1px solid var(--line)}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px}
@@ -34,7 +34,7 @@ main{padding:40px 0 56px}
 h1{font-size:2rem;line-height:1.2;margin:0 0 12px}h2{font-size:1.3rem;margin:32px 0 8px}h3{margin:22px 0 6px}
 p,li{color:var(--secondary)} .lede{font-size:1.08rem}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--subtle);padding:1px 6px;border-radius:6px;font-size:.92em;color:var(--ink)}
-pre{background:#10201D;color:#DCE8E3;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
+pre{background:#0B2E2A;color:#DCE9E4;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
 pre code{background:none;color:inherit;padding:0}
 table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
 th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
@@ -93,6 +93,6 @@ footer a{color:var(--brand)} .links{display:flex;flex-wrap:wrap;gap:16px;margin-
 </html>
 
 /* Brand System 2026-12-24: identical teal/mint tokens, UX polish */
-::selection{background:#DFF3EC;color:#08443E}
-:focus-visible{outline:2px solid #5FB8A6;outline-offset:2px}
+::selection{background:#CFF3E6;color:#0A5F53}
+:focus-visible{outline:2px solid #2FBF9B;outline-offset:2px}
 @media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
