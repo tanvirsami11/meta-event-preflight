@@ -1,18 +1,18 @@
 @import "tailwindcss";
 
 :root {
-  --bg-page: #F5F7FB;
+  --bg-page: #F3F8F5;
   --surface-primary: #FFFFFF;
-  --surface-secondary: #F8FAFC;
-  --text-primary: #172033;
-  --text-secondary: #64748B;
-  --text-muted: #94A3B8;
-  --border-default: #E2E8F0;
-  --border-strong: #CBD5E1;
-  --brand-primary: #3157D5;
-  --brand-hover: #2647B9;
-  --brand-subtle: #EEF2FF;
-  --focus-ring: #A5B4FC;
+  --surface-secondary: #EDF5F1;
+  --text-primary: #10201D;
+  --text-secondary: #5A6E68;
+  --text-muted: #8AA39B;
+  --border-default: #DCE8E3;
+  --border-strong: #BFD5CD;
+  --brand-primary: #0B5A52;
+  --brand-hover: #08443E;
+  --brand-subtle: #DFF3EC;
+  --focus-ring: #5FB8A6;
 
   --success-text: #0F766E;
   --success-bg: #ECFDF5;
@@ -26,27 +26,27 @@
   --danger-bg: #FEF3F2;
   --danger-border: #FECDCA;
 
-  --neutral-text: #475569;
-  --neutral-bg: #F1F5F9;
+  --neutral-text: #43554F;
+  --neutral-bg: #EAF2EE;
 
-  --radius-card: 14px;
-  --radius-control: 9px;
-  --radius-badge: 6px;
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --radius-badge: 8px;
 }
 
 @theme {
-  --color-page: #F5F7FB;
+  --color-page: #F3F8F5;
   --color-surface: #FFFFFF;
-  --color-surface-secondary: #F8FAFC;
-  --color-ink: #172033;
-  --color-ink-secondary: #64748B;
-  --color-ink-muted: #94A3B8;
-  --color-line: #E2E8F0;
-  --color-line-strong: #CBD5E1;
-  --color-brand: #3157D5;
-  --color-brand-hover: #2647B9;
-  --color-brand-subtle: #EEF2FF;
-  --color-focus: #A5B4FC;
+  --color-surface-secondary: #EDF5F1;
+  --color-ink: #10201D;
+  --color-ink-secondary: #5A6E68;
+  --color-ink-muted: #8AA39B;
+  --color-line: #DCE8E3;
+  --color-line-strong: #BFD5CD;
+  --color-brand: #0B5A52;
+  --color-brand-hover: #08443E;
+  --color-brand-subtle: #DFF3EC;
+  --color-focus: #5FB8A6;
 
   --color-success-ink: #0F766E;
   --color-success-surface: #ECFDF5;
@@ -60,8 +60,8 @@
   --color-danger-surface: #FEF3F2;
   --color-danger-line: #FECDCA;
 
-  --color-neutral-ink: #475569;
-  --color-neutral-surface: #F1F5F9;
+  --color-neutral-ink: #43554F;
+  --color-neutral-surface: #EAF2EE;
 
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
@@ -81,3 +81,8 @@
     outline-offset: 2px;
   }
 }
+
+/* Brand System 2026-12-24: identical teal/mint tokens, UX polish */
+::selection{background:#DFF3EC;color:#08443E}
+:focus-visible{outline:2px solid #5FB8A6;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

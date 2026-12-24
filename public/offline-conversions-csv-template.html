@@ -22,7 +22,7 @@
 <meta name="twitter:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What columns does a Meta offline conversions CSV need?", "acceptedAnswer": {"@type": "Answer", "text": "At minimum event_name, event_time and action_source, plus at least one customer identifier such as email or phone. Purchase events also need value and currency. A unique event_id per row is strongly recommended for deduplication."}}, {"@type": "Question", "name": "Can I upload this CSV directly to Meta?", "acceptedAnswer": {"@type": "Answer", "text": "The template is a starting point for your export. Identifiers still need normalising and SHA-256 hashing, and events must be sent through the Conversions API to your dataset. Meta Event Preflight prepares and validates that payload locally in your browser."}}, {"@type": "Question", "name": "Is the sample data real?", "acceptedAnswer": {"@type": "Answer", "text": "No. Every row in the downloadable template is synthetic example data."}}]}</script>
 <style>
-:root{--page:#F5F7FB;--surface:#fff;--ink:#172033;--secondary:#475569;--muted:#64748B;--line:#E2E8F0;--brand:#3157D5;--brand-hover:#2647B9;--subtle:#EEF2FF}
+:root{--page:#F3F8F5;--surface:#fff;--ink:#10201D;--secondary:#43554F;--muted:#5A6E68;--line:#DCE8E3;--brand:#0B5A52;--brand-hover:#08443E;--subtle:#DFF3EC}
 *{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.65}
 header{background:var(--surface);border-bottom:1px solid var(--line)}
 .wrap{max-width:880px;margin:0 auto;padding:0 20px}
@@ -34,7 +34,7 @@ main{padding:40px 0 56px}
 h1{font-size:2rem;line-height:1.2;margin:0 0 12px}h2{font-size:1.3rem;margin:32px 0 8px}h3{margin:22px 0 6px}
 p,li{color:var(--secondary)} .lede{font-size:1.08rem}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--subtle);padding:1px 6px;border-radius:6px;font-size:.92em;color:var(--ink)}
-pre{background:#172033;color:#E2E8F0;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
+pre{background:#10201D;color:#DCE8E3;border-radius:10px;padding:16px;overflow-x:auto;font-size:.88rem;line-height:1.55}
 pre code{background:none;color:inherit;padding:0}
 table{border-collapse:collapse;width:100%;margin:14px 0;font-size:.95rem}
 th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
@@ -42,7 +42,7 @@ th{background:var(--subtle)}
 .cta{display:inline-block;background:var(--brand);color:#fff;text-decoration:none;font-weight:700;padding:12px 22px;border-radius:9px;margin:10px 10px 4px 0}
 .cta:hover{background:var(--brand-hover)}
 .cta.secondary{background:var(--surface);color:var(--brand);border:1px solid var(--brand)}
-.note{background:var(--subtle);border:1px solid #C7D2FE;border-radius:10px;padding:14px 18px;margin:20px 0}
+.note{background:var(--subtle);border:1px solid #BFE6DA;border-radius:10px;padding:14px 18px;margin:20px 0}
 footer{border-top:1px solid var(--line);background:var(--surface);padding:26px 0;font-size:.88rem;color:var(--muted)}
 footer a{color:var(--brand)} .links{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px}
 @media(max-width:640px){.card{padding:22px}h1{font-size:1.6rem}table{font-size:.86rem}}
@@ -88,3 +88,8 @@ Lead,2026-12-19T09:15:00+01:00,system_generated,lead-2001,carol.example@example.
 <p>Meta Event Preflight is an independent utility and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc. Rules summarised from Meta Conversions API documentation (v25.0, reviewed 2026-11-29); always confirm against the official docs before sending production events. Passing a local check does not guarantee Meta acceptance, matching, or attribution.</p></div></footer>
 </body>
 </html>
+
+/* Brand System 2026-12-24: identical teal/mint tokens, UX polish */
+::selection{background:#DFF3EC;color:#08443E}
+:focus-visible{outline:2px solid #5FB8A6;outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
