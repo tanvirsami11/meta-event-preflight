@@ -1,37 +1,37 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://meta-event-preflight.pages.dev/</loc>
+    <loc>https://meta.danubeledger.com/</loc>
     <changefreq>monthly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://meta-event-preflight.pages.dev/offline-conversions-csv-template.html</loc>
+    <loc>https://meta.danubeledger.com/offline-conversions-csv-template.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://meta-event-preflight.pages.dev/meta-capi-sha256-hashing-guide.html</loc>
+    <loc>https://meta.danubeledger.com/meta-capi-sha256-hashing-guide.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
-    <loc>https://meta-event-preflight.pages.dev/offline-events-7-day-rule.html</loc>
+    <loc>https://meta.danubeledger.com/offline-events-7-day-rule.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://meta-event-preflight.pages.dev/crm-to-meta-conversions-api.html</loc>
+    <loc>https://meta.danubeledger.com/crm-to-meta-conversions-api.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://meta-event-preflight.pages.dev/privacy.html</loc>
+    <loc>https://meta.danubeledger.com/privacy.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>
   <url>
-    <loc>https://meta-event-preflight.pages.dev/terms.html</loc>
+    <loc>https://meta.danubeledger.com/terms.html</loc>
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
   </url>

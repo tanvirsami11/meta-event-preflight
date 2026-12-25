@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://meta-event-preflight.pages.dev/sitemap.xml
+Sitemap: https://meta.danubeledger.com/sitemap.xml

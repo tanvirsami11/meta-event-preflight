@@ -20,7 +20,7 @@ describe('Canonical URL Resolution & Preview Guards', () => {
         CF_PAGES_URL: 'https://8f9a1b2c.meta-event-preflight.pages.dev/',
         PRODUCTION_SITE_URL: DEFAULT_PRODUCTION_SITE_URL,
       })
-    ).toBe('https://meta-event-preflight.pages.dev');
+    ).toBe('https://meta.danubeledger.com');
 
     expect(isPreviewDeploymentBranch('main')).toBe(false);
     expect(isPreviewDeploymentBranch('master')).toBe(false);
@@ -40,7 +40,7 @@ describe('Canonical URL Resolution & Preview Guards', () => {
   });
 
   it('falls back to default production URL in local builds and respects explicit VITE_SITE_URL', () => {
-    expect(resolveCanonicalSiteUrl({})).toBe('https://meta-event-preflight.pages.dev');
+    expect(resolveCanonicalSiteUrl({})).toBe('https://meta.danubeledger.com');
     expect(
       resolveCanonicalSiteUrl({
         VITE_SITE_URL: 'https://custom-preflight.example.com///',

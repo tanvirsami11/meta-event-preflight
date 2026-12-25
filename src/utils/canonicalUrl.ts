@@ -5,7 +5,7 @@ export interface CanonicalEnvInput {
   PRODUCTION_SITE_URL?: string;
 }
 
-export const DEFAULT_PRODUCTION_SITE_URL = 'https://meta-event-preflight.pages.dev';
+export const DEFAULT_PRODUCTION_SITE_URL = 'https://meta.danubeledger.com';
 
 const PRODUCTION_BRANCHES = new Set(['main', 'master']);
 
@@ -23,13 +23,7 @@ export function resolveCanonicalSiteUrl(env: CanonicalEnvInput): string {
   const branch = (env.CF_PAGES_BRANCH ?? '').trim();
   const cfPagesUrl = (env.CF_PAGES_URL ?? '').trim().replace(/\/+$/, '');
 
-  if (cfPagesUrl) {
-    if (!branch || PRODUCTION_BRANCHES.has(branch)) {
-      return cfPagesUrl.replace(
-        /^https:\/\/[a-z0-9]+\.([a-z0-9-]+\.pages\.dev)$/i,
-        'https://$1'
-      );
-    }
+  if (cfPagesUrl && branch && !PRODUCTION_BRANCHES.has(branch)) {
     return cfPagesUrl;
   }
 

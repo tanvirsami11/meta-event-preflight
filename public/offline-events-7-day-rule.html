@@ -6,20 +6,20 @@
 <title>Meta Offline Events 7-Day Rule — Why Old Events Reject the Whole Batch</title>
 <meta name="description" content="Meta rejects Conversions API requests containing events older than 7 days. Learn how the 7-day rule works, how the 62-day physical_store guidance differs, and how to check your file.">
 <meta name="robots" content="index, follow">
-<link rel="canonical" href="https://meta-event-preflight.pages.dev/offline-events-7-day-rule.html">
+<link rel="canonical" href="https://meta.danubeledger.com/offline-events-7-day-rule.html">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Meta Offline Events 7-Day Rule — Why Old Events Reject the Whole Batch">
 <meta property="og:description" content="Meta rejects Conversions API requests containing events older than 7 days. Learn how the 7-day rule works, how the 62-day physical_store guidance differs, and how to check your file.">
-<meta property="og:url" content="https://meta-event-preflight.pages.dev/offline-events-7-day-rule.html">
+<meta property="og:url" content="https://meta.danubeledger.com/offline-events-7-day-rule.html">
 <meta property="og:site_name" content="Meta Event Preflight">
-<meta property="og:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<meta property="og:image" content="https://meta.danubeledger.com/og-image.svg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Meta Offline Events 7-Day Rule — Why Old Events Reject the Whole Batch">
 <meta name="twitter:description" content="Meta rejects Conversions API requests containing events older than 7 days. Learn how the 7-day rule works, how the 62-day physical_store guidance differs, and how to check your file.">
-<meta name="twitter:image" content="https://meta-event-preflight.pages.dev/og-image.svg">
+<meta name="twitter:image" content="https://meta.danubeledger.com/og-image.svg">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How old can a Meta offline event be?", "acceptedAnswer": {"@type": "Answer", "text": "For standard Conversions API /events requests, event_time must not be more than 7 days in the past and must not be in the future. Older events risk rejection of the whole request."}}, {"@type": "Question", "name": "Does the 62-day window override the 7-day rule?", "acceptedAnswer": {"@type": "Answer", "text": "No. The 62-day figure is physical_store upload/attribution timing guidance. It does not make events older than 7 days safe in a standard Conversions API request."}}, {"@type": "Question", "name": "How often should I send offline conversions?", "acceptedAnswer": {"@type": "Answer", "text": "Daily is ideal. Weekly is the practical maximum if you want every event to stay inside the 7-day window."}}]}</script>
 <style>
 :root{--page:#F7FAF8;--surface:#fff;--ink:#0B2E2A;--secondary:#43554F;--muted:#5C7370;--line:#DCE9E4;--brand:#0E7C6B;--brand-hover:#0A5F53;--subtle:#CFF3E6}
