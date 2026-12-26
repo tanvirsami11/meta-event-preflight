@@ -36,4 +36,5 @@
     <priority>0.3</priority>
   </url>
   <url><loc>https://meta.danubeledger.com/meta-offline-upload-errors.html</loc></url>
+  <url><loc>https://meta.danubeledger.com/event-id-deduplication.html</loc></url>
 </urlset>
