@@ -43,7 +43,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
           <div className="flex min-w-0 items-center justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
               <div
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand text-white shadow-xs"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-[#0B3D36] shadow-xs"
                 aria-hidden="true"
               >
                 <svg
@@ -69,7 +69,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   />
                   <path
                     d="M9.5 17.5H14.5"
-                    stroke="#A5B4FC"
+                    stroke="#2FBF9B"
                     strokeWidth="2.2"
                     strokeLinecap="round"
                   />
@@ -87,7 +87,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                   <span className="truncate text-lg font-semibold tracking-tight text-ink">
                     Meta Event Preflight
                   </span>
-                  <span className="inline-flex items-center gap-1 rounded-md border border-line bg-surface-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink-secondary">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-line bg-surface-secondary px-2 py-0.5 text-xs font-medium whitespace-nowrap text-ink-secondary">
                     <ShieldCheck className="h-3.5 w-3.5 text-brand" aria-hidden="true" />
                     <span>Local SHA-256 · CAPI v25.0</span>
                   </span>
