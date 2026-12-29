@@ -1,0 +1,1 @@
+{"description":"Validate Meta offline-conversion CSVs before upload. Free remote MCP server, stateless, nothing stored.","homepage":"https://meta.danubeledger.com/agent.html","name":"meta-event-preflight","servers":[{"name":"meta-event-preflight","transport":"streamable-http","url":"https://meta.danubeledger.com/mcp"}],"title":"Meta Event Preflight","version":"1.0.0"}

@@ -109,3 +109,21 @@ npm run test:e2e
 ## Non-Affiliation Disclaimer
 
 Meta Event Preflight is an independent marketing data preparation utility and is not affiliated with, endorsed by, or sponsored by Meta Platforms, Inc.
+
+---
+
+## For AI agents — free MCP + REST endpoint
+
+Meta Event Preflight is also a free remote **MCP server** (Streamable HTTP, stateless, no account or API key), so an AI agent can validate an offline-conversion CSV before uploading it to Meta:
+
+- MCP endpoint: `https://meta.danubeledger.com/mcp`
+  - `validate_meta_events_csv` — validate CSV/TSV text (max 500 rows / 100 KB per call); returns `export_ready`, row counts, the column mapping used, and masked row-level diagnostics with fixes.
+  - `get_meta_event_requirements` — the rules for a valid offline event; no input, no customer data.
+- REST twin: `POST https://meta.danubeledger.com/api/validate` with the same JSON arguments.
+- Docs: https://meta.danubeledger.com/agent.html
+
+```json
+{ "mcpServers": { "meta-event-preflight": { "url": "https://meta.danubeledger.com/mcp" } } }
+```
+
+Privacy: the agent endpoint is stateless — input is processed in memory only, never stored or logged, and identifier values are masked in diagnostics. If your policy forbids sending customer data to a third party, use the web tool instead; it runs entirely in the browser.

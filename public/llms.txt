@@ -1,0 +1,17 @@
+# Meta Event Preflight
+
+> Validate CRM/POS offline-conversion CSVs before sending them to Meta Conversions API. Web tool runs entirely in the browser; a free stateless MCP/API endpoint serves AI agents.
+
+## For AI agents
+- MCP endpoint (Streamable HTTP, no auth): https://meta.danubeledger.com/mcp
+- MCP tools: validate_meta_events_csv (max 500 rows/call, masked diagnostics), get_meta_event_requirements
+- REST: POST https://meta.danubeledger.com/api/validate
+- Docs: https://meta.danubeledger.com/agent.html
+- Server card: https://meta.danubeledger.com/.well-known/mcp/server-card.json
+
+## Web tool and guides
+- Tool: https://meta.danubeledger.com/
+- Offline conversions CSV template: https://meta.danubeledger.com/offline-conversions-csv-template.html
+- Offline events 7-day rule: https://meta.danubeledger.com/offline-events-7-day-rule.html
+- Meta offline upload errors: https://meta.danubeledger.com/meta-offline-upload-errors.html
+- Event ID deduplication: https://meta.danubeledger.com/event-id-deduplication.html

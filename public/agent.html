@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meta Event Preflight for AI agents — free MCP + API endpoint</title>
+<meta name="description" content="Free remote MCP server and REST API that validate Meta offline-conversion CSVs before upload: mapping, 7-day freshness, action_source, identifiers, value/currency, duplicate event_id. Stateless, nothing stored.">
+<link rel="canonical" href="https://meta.danubeledger.com/agent.html">
+<style>
+  :root{--ink:#0B2E2A;--muted:#5C7370;--border:#DCE9E4;--bg:#F7FAF8;--card:#FFFFFF;--teal:#0E7C6B}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;line-height:1.55}
+  header{background:var(--teal);color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  header .brand{font-weight:800;letter-spacing:-.02em}
+  header a{color:#fff;text-decoration:none;font-weight:600;font-size:14px}
+  main{max-width:860px;margin:0 auto;padding:32px 20px 56px}
+  h1{font-size:32px;line-height:1.15;letter-spacing:-.03em;margin:0 0 12px}
+  h2{font-size:20px;letter-spacing:-.02em;margin:32px 0 10px}
+  p,li{color:var(--ink)}
+  .muted{color:var(--muted)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;margin:16px 0}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+  pre{background:var(--ink);color:#EAF4F0;border-radius:12px;padding:16px;overflow-x:auto;white-space:pre}
+  .btn{display:inline-block;background:var(--teal);color:#fff;text-decoration:none;font-weight:700;border-radius:999px;padding:10px 18px;margin:4px 8px 4px 0}
+  table{border-collapse:collapse;width:100%;font-size:14px}
+  th,td{border-bottom:1px solid var(--border);text-align:left;padding:8px 6px;vertical-align:top}
+  footer{border-top:1px solid var(--border);padding:20px;text-align:center;color:var(--muted);font-size:14px}
+  footer a{color:var(--ink)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Meta Event Preflight — MCP/API endpoint","applicationCategory":"DeveloperApplication","operatingSystem":"Web","url":"https://meta.danubeledger.com/agent.html","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free remote MCP server and REST API validating Meta offline-conversion CSVs before upload."}
+</script>
+</head>
+<body>
+<header>
+  <span class="brand">Meta Event Preflight</span>
+  <nav><a href="/">Web tool</a> &nbsp; <a href="/agent.html">For AI agents</a></nav>
+</header>
+<main>
+  <h1>Validate Meta offline events from your AI agent</h1>
+  <p>A free remote <strong>MCP server</strong> and <strong>REST API</strong> that check a CRM/POS
+  offline-conversion CSV <em>before</em> it goes to Meta — column mapping, required fields,
+  the 7-day timestamp freshness rule, <code>action_source</code>, customer identifiers,
+  value/currency pairing and duplicate <code>event_id</code> — and return masked, row-level
+  diagnostics with fixes. No account, no API key.</p>
+  <p>
+    <a class="btn" href="/mcp">MCP endpoint</a>
+    <a class="btn" href="/api/validate">REST endpoint</a>
+  </p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Connect via MCP</h2>
+    <p class="muted">Streamable HTTP, stateless. Add this server to Claude, Cursor or any MCP client:</p>
+    <pre>{
+  "mcpServers": {
+    "meta-event-preflight": {
+      "url": "https://meta.danubeledger.com/mcp"
+    }
+  }
+}</pre>
+    <table>
+      <tr><th>Tool</th><th>What it does</th></tr>
+      <tr><td><code>validate_meta_events_csv</code></td><td>Validate CSV/TSV text (max 500 rows / 100 KB per call). Optional <code>fixed_event_name</code>, <code>fixed_action_source</code>, <code>timezone</code>, <code>default_phone_country_code</code>, <code>column_mappings</code>.</td></tr>
+      <tr><td><code>get_meta_event_requirements</code></td><td>The rules for a valid offline event. No input, no customer data.</td></tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2 style="margin-top:0">Or plain REST</h2>
+    <pre>curl -X POST https://meta.danubeledger.com/api/validate \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "csv_text": "event_name,event_time,email,value,currency\nPurchase,1735689600,buyer@example.com,49.99,USD",
+    "fixed_action_source": "physical_store"
+  }'</pre>
+    <p class="muted">Response: <code>export_ready</code>, row counts, the column mapping used, and
+    diagnostics (<code>severity</code>, <code>code</code>, <code>row</code>, <code>message</code>, <code>fix</code>).</p>
+  </div>
+
+  <h2>Rules it enforces</h2>
+  <ul>
+    <li>Every event needs <code>event_name</code>, <code>event_time</code>, a non-web <code>action_source</code> (never assumed to be <code>website</code>) and at least one customer identifier.</li>
+    <li>Events older than 7 days are blocking errors — one stale row can make Meta reject the whole batch.</li>
+    <li>Naive timestamps without a timezone are rejected, never guessed. Pass unix seconds, ISO 8601 with offset, or an IANA <code>timezone</code>.</li>
+    <li><code>value</code> always needs a 3-letter ISO <code>currency</code>.</li>
+    <li>Repeated <code>event_id</code> values are flagged for deduplication.</li>
+  </ul>
+
+  <h2>Privacy</h2>
+  <p>The agent endpoint is stateless: input is processed in memory only, never stored or logged,
+  and identifier values (emails, phones, event ids) are masked in diagnostics.
+  If your policy forbids sending customer data to a third party, use the
+  <a href="/">web tool</a> instead — it runs entirely in your browser and uploads nothing.</p>
+
+  <h2>Limits</h2>
+  <p>Free validation tier: 500 rows / 100 KB per call, 60 requests/minute.
+  Larger files belong in the browser-local web tool (up to 50,000 rows).</p>
+</main>
+<footer>
+  Meta Event Preflight by Danube Ledger · <a href="/">Web tool</a> · Contact: hello@danubeledger.com
+</footer>
+</body>
+</html>
